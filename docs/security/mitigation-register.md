@@ -22,6 +22,7 @@ intent alone is not closure.
 | SEC-014 | Deletion/export incompleteness | audited idempotent lifecycle and restore/deletion integration drills | privacy + platform | every release | controlled; regional drill required before multi-region |
 | SEC-015 | Physical Apple privacy/performance regression | simulator/host tests and failed-closed budget evaluator | apple | Apple release | open: oldest-OS physical 40-measurement report must pass |
 | SEC-016 | External support/billing/abuse privilege | ADR-0027 interfaces, grants, lifecycle, and triggers | platform + privacy | before external SaaS | design complete; implementation inactive |
+| SEC-017 | Unmaintained `chrono` and `humantime` via Apache Arrow/Parquet and `object_store` | RustSec `RUSTSEC-2026-0543`, `RUSTSEC-2026-0542`; transitive only, informational, no safe upgrade | platform | monthly dependency review | accepted temporarily; remove when Arrow and `object_store` move off `chrono` |
 
 ## Operating rules
 
