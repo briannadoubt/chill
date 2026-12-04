@@ -7,7 +7,15 @@ targets = [
 ]
 
 [advisories]
-ignore = []
+# Informational "unmaintained" notices with no safe upgrade, reached only
+# transitively. Each is tracked in docs/security/mitigation-register.md and
+# re-reviewed monthly; vulnerabilities are never ignored here.
+ignore = [
+  # SEC-017: chrono via arrow/parquet and object_store.
+  { id = "RUSTSEC-2026-0543", reason = "transitive via arrow/parquet/object_store; no safe upgrade; SEC-017" },
+  # SEC-017: humantime (wraps chrono) via object_store.
+  { id = "RUSTSEC-2026-0542", reason = "transitive via object_store; no safe upgrade; SEC-017" },
+]
 
 [licenses]
 confidence-threshold = 0.8
