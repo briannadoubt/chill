@@ -276,6 +276,10 @@ def validate_toolchains() -> list[str]:
             errors.append(
                 f"Android toolchain manifest and :{module} compileSdk disagree"
             )
+        if f"compileSdkMinor = {android['compile_sdk_minor']}" not in build:
+            errors.append(
+                f"Android toolchain manifest and :{module} compileSdkMinor disagree"
+            )
         if f"minSdk = {android['min_sdk']}" not in build:
             errors.append(
                 f"Android toolchain manifest and :{module} minSdk disagree"
@@ -328,6 +332,12 @@ def validate_workflows() -> list[str]:
             ("Deno", f'deno-version: "{toolchains["deno"]["version"]}"'),
             ("Bun", f'bun-version: "{toolchains["bun"]["version"]}"'),
         )
+        android = toolchains["android"]
+        android_platform = (
+            f'"platforms;android-{android["compile_sdk"]}.{android["compile_sdk_minor"]}"'
+        )
+        if android_platform not in body:
+            errors.append("continuous integration does not install the pinned Android platform")
         for name, token in expected_versions:
             if token not in body:
                 errors.append(f"continuous integration does not use the pinned {name}")
