@@ -3,6 +3,7 @@ plugins { id("com.android.library"); id("org.jetbrains.kotlin.plugin.compose") }
 android {
     namespace = "dev.chill.android"
     compileSdk = 37
+    compileSdkMinor = 1
     defaultConfig { minSdk = 26; consumerProguardFiles("consumer-rules.pro") }
     buildFeatures { compose = true; buildConfig = false }
     testOptions { unitTests.isIncludeAndroidResources = true }

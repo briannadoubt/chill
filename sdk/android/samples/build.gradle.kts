@@ -2,6 +2,7 @@ plugins { id("com.android.library"); id("org.jetbrains.kotlin.plugin.compose") }
 android {
     namespace = "dev.chill.samples"
     compileSdk = 37
+    compileSdkMinor = 1
     defaultConfig { minSdk = 26 }
     buildFeatures { compose = true; buildConfig = false }
     lint { abortOnError = true; warningsAsErrors = true; disable += "GradleDependency" }

@@ -4,10 +4,11 @@
     "xcode": "27.0"
   },
   "android": {
-    "agp": "9.4.0",
+    "agp": "9.5.3",
     "compile_sdk": 37,
-    "gradle": "9.7.1",
-    "kotlin": "2.4.10",
+    "compile_sdk_minor": 1,
+    "gradle": "9.9.3",
+    "kotlin": "2.4.21",
     "min_sdk": 26
   },
   "bun": {
