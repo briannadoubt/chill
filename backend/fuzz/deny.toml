@@ -1,0 +1,79 @@
+# Dependency policy for the fuzz harness lockfile. Advisories, licenses and
+# sources mirror ../deny.toml; the allow and skip lists cover only this graph.
+
+[graph]
+all-features = true
+targets = [
+  "aarch64-apple-darwin",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-unknown-linux-gnu",
+]
+
+[advisories]
+# Informational "unmaintained" notices with no safe upgrade, reached only
+# transitively. Each is tracked in docs/security/mitigation-register.md and
+# re-reviewed monthly; vulnerabilities are never ignored here.
+ignore = [
+  # SEC-017: chrono via arrow/parquet and object_store.
+  { id = "RUSTSEC-2026-0543", reason = "transitive via arrow/parquet/object_store; no safe upgrade; SEC-017" },
+  # SEC-017: humantime (wraps chrono) via object_store.
+  { id = "RUSTSEC-2026-0542", reason = "transitive via object_store; no safe upgrade; SEC-017" },
+]
+
+[licenses]
+confidence-threshold = 0.8
+# libfuzzer-sys bundles LLVM's libFuzzer (NCSA). It links only into the fuzz
+# harness binaries, which are never distributed.
+exceptions = [
+  { crate = "libfuzzer-sys", allow = ["NCSA"] },
+]
+allow = [
+  "0BSD",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSL-1.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "MIT-0",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Workspace crates are private (publish = false) and depend on each other by
+# path; published crates still need a registry version requirement.
+allow-wildcard-paths = true
+highlight = "all"
+# Duplicate versions pulled in by dependencies that have not converged on one
+# major release. None is reachable through a compatible upgrade of a direct
+# dependency today; cargo-deny reports an entry here once it no longer matches,
+# so each one is removed as soon as upstream converges.
+skip = [
+  { crate = "atoi@2", reason = "sqlx-postgres 0.9 uses atoi 2; arrow-cast 60 uses atoi 3" },
+  { crate = "base64@0.22", reason = "hyper-util, sqlx, tonic and opentelemetry-proto use 0.22; arrow, object_store and reqwest use 0.23" },
+  { crate = "cpufeatures@0.2", reason = "const-hex (opentelemetry-proto) uses 0.2; RustCrypto 0.11 hashes use 0.3" },
+  { crate = "crypto-common@0.1", reason = "digest 0.10 via crc-fast (object_store, aws-smithy-checksums)" },
+  { crate = "digest@0.10", reason = "crc-fast (object_store, aws-smithy-checksums) uses digest 0.10; RustCrypto 0.11 hashes use 0.11" },
+  { crate = "foldhash@0.1", reason = "hashbrown 0.15 via duckdb's hashlink 0.10" },
+  { crate = "getrandom@0.2", reason = "ring and const-random-macro use 0.2" },
+  { crate = "getrandom@0.3", reason = "ahash, jsonschema and rand_core 0.9 use 0.3" },
+  { crate = "hashbrown@0.15", reason = "hashlink 0.10 via duckdb" },
+  { crate = "hashbrown@0.16", reason = "hashlink 0.11 via sqlx-core" },
+  { crate = "hashlink@0.10", reason = "duckdb uses hashlink 0.10; sqlx-core uses 0.11" },
+  { crate = "rand@0.9", reason = "opentelemetry_sdk 0.33 uses rand 0.9; object_store and sqlx use 0.10" },
+  { crate = "rand_core@0.9", reason = "rand 0.9 via opentelemetry_sdk" },
+  { crate = "syn@2", reason = "most proc-macro crates are still on syn 2; serde, clap and thiserror use syn 3" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

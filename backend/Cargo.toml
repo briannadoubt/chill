@@ -19,6 +19,8 @@ edition = "2024"
 rust-version = "1.95"
 license = "Apache-2.0"
 repository = "https://github.com/briannadoubt/chill"
+# The server crates ship as binaries and OCI images, never to a registry.
+publish = false
 
 [workspace.dependencies]
 anyhow = "1.0.103"

@@ -1,0 +1,5 @@
+/private/tmp/claude-501/s/242789846870/scratchpad/chill-clean/sdk/tauri/../targets/tauri/debug/build/camino-b714e909c650d6a3/build_script_build-b714e909c650d6a3.d: /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/camino-1.2.6/build.rs
+
+/private/tmp/claude-501/s/242789846870/scratchpad/chill-clean/sdk/tauri/../targets/tauri/debug/build/camino-b714e909c650d6a3/build_script_build-b714e909c650d6a3: /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/camino-1.2.6/build.rs
+
+/Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/camino-1.2.6/build.rs:

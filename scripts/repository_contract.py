@@ -306,7 +306,7 @@ def validate_workflows() -> list[str]:
         body = continuous_integration.read_text(encoding="utf-8")
         toolchains = load_json(ROOT / "ci" / "toolchains.json")
         required_gates = {
-            "secret scanning": "gitleaks/gitleaks-action@",
+            "secret scanning": "gitleaks git --redact",
             "repository contract": "scripts/repository_contract.py verify",
             "documentation": "scripts/validate_documentation.py",
             "backend integration": "scripts/test-backend-integration.sh",
