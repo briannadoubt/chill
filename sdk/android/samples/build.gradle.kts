@@ -1,4 +1,6 @@
 plugins { id("com.android.library"); id("org.jetbrains.kotlin.plugin.compose") }
+
+kotlin { compilerOptions { allWarningsAsErrors.set(true) } }
 android {
     namespace = "dev.chill.samples"
     compileSdk = 37

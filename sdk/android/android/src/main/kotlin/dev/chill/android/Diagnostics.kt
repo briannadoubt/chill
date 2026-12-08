@@ -18,7 +18,7 @@ public class AndroidDiagnostics(private val runtime: ChillRuntime) : AutoCloseab
     public fun install() {
         Thread.setDefaultUncaughtExceptionHandler { worker, error ->
             runtime.event("app.crash", mapOf("error_type" to error.javaClass.simpleName, "thread" to worker.name.take(64)))
-            runCatching { previous?.uncaughtException(worker, error) }
+            val _ = runCatching { previous?.uncaughtException(worker, error) }
         }
     }
 
