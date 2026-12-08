@@ -24,7 +24,7 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/swiftlang/swift-syntax.git",
-      exact: "604.0.0-prerelease-2026-06-05"
+      exact: "605.0.0-prerelease-2026-09-15"
     )
   ],
   targets: [
