@@ -160,6 +160,16 @@ jobs:
         working-directory: backend
         run: cargo deny check advisories licenses sources
 
+      - name: Reject vulnerable or untrusted fuzz harness dependencies
+        working-directory: backend/fuzz
+        # Licenses are covered by the backend check; libfuzzer-sys (NCSA) is a
+        # fuzz-only dev tool and never ships.
+        run: cargo deny check --config ../deny.toml advisories sources
+
+      - name: Reject vulnerable or untrusted portable Rust SDK dependencies
+        working-directory: sdk/rust
+        run: cargo deny check --config ../../backend/deny.toml advisories licenses sources
+
   backend-integration:
     name: Backend Postgres and object-store integration
     runs-on: ubuntu-24.04
