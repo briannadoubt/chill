@@ -7,8 +7,27 @@ FROM ${RUST_IMAGE} AS chef
 
 WORKDIR /src/backend
 
-ARG CARGO_CHEF_VERSION=0.1.77
-RUN cargo install cargo-chef --version "${CARGO_CHEF_VERSION}" --locked
+# Install the upstream release binary, verified by digest. Building it with
+# `cargo install --locked` compiled cargo-chef's own lockfile, which pins a
+# yanked pin-project-lite and printed a warning on every build.
+ARG CARGO_CHEF_VERSION=0.1.78
+ARG CARGO_CHEF_SHA256_AMD64=aca691abfbfbbe00d482e0ed2249eec3091b65e96a0ce92947fb5b254d48b16d
+ARG CARGO_CHEF_SHA256_ARM64=cd59b90fce5fa84c4189648fec33404ec5491791eebdb812df5e7fca8336408d
+ARG TARGETARCH
+RUN set -eu; \
+    case "${TARGETARCH}" in \
+      amd64) triple=x86_64-unknown-linux-musl; digest="${CARGO_CHEF_SHA256_AMD64}" ;; \
+      arm64) triple=aarch64-unknown-linux-musl; digest="${CARGO_CHEF_SHA256_ARM64}" ;; \
+      *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    archive="/tmp/cargo-chef-${triple}.tar.xz"; \
+    curl --fail --silent --show-error --location --output "${archive}" \
+      "https://github.com/LukeMathWalker/cargo-chef/releases/download/v${CARGO_CHEF_VERSION}/cargo-chef-${triple}.tar.xz"; \
+    echo "${digest}  ${archive}" | sha256sum --check --strict -; \
+    tar -xJf "${archive}" -C /tmp; \
+    install -m 0755 "/tmp/cargo-chef-${triple}/cargo-chef" /usr/local/cargo/bin/cargo-chef; \
+    rm -rf "${archive}" "/tmp/cargo-chef-${triple}"; \
+    cargo chef --version
 
 FROM chef AS planner
 COPY sdk/rust/ /src/sdk/rust/
