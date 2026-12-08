@@ -8,7 +8,7 @@
     "compile_sdk": 37,
     "compile_sdk_minor": 1,
     "gradle": "9.9.3",
-    "kotlin": "2.4.21",
+    "kotlin": "2.5.0",
     "min_sdk": 26
   },
   "bun": {

@@ -12,7 +12,7 @@ android {
 
 dependencies {
     api(project(":core"))
-    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.runtime:runtime")
     implementation("androidx.core:core-ktx:1.19.0")
