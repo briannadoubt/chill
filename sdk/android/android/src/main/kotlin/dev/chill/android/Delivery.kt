@@ -10,7 +10,7 @@ import dev.chill.core.TracePropagation
 
 public class NetworkAwareDelivery(context: Context, private val exporter: OfflineExporter) : AutoCloseable {
     private val manager = context.getSystemService(ConnectivityManager::class.java)
-    private val callback = object : ConnectivityManager.NetworkCallback() { override fun onAvailable(network: Network) { runCatching { exporter.flush() } } }
+    private val callback = object : ConnectivityManager.NetworkCallback() { override fun onAvailable(network: Network) { val _ = runCatching { exporter.flush() } } }
     init { manager.registerDefaultNetworkCallback(callback) }
     public fun flushIfConnected(): Int { val network = manager.activeNetwork ?: return 0; val capabilities = manager.getNetworkCapabilities(network) ?: return 0; return if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) exporter.flush() else 0 }
     override fun close() { manager.unregisterNetworkCallback(callback) }
