@@ -45,10 +45,10 @@
     }
   },
   "devDependencies": {
-    "@types/jsdom": "^28.0.3",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "24.0.15",
     "@types/react": "19.1.8",
-    "jsdom": "26.1.0",
+    "jsdom": "31.0.1",
     "react": "19.1.0",
     "typescript": "5.8.3"
   },

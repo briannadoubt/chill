@@ -573,7 +573,7 @@ impl Client {
         let sequence = self
             .inner
             .sequence
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                 (current < MAX_SAFE_SEQUENCE).then_some(current + 1)
             })
             .ok()?

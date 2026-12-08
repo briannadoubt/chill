@@ -1,0 +1,12 @@
+/private/tmp/claude-501/s/242789846870/scratchpad/chill-clean/sdk/tauri/../targets/tauri/debug/deps/cookie-db5f295b5e858cf6.d: /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/lib.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/builder.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/parse.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/jar.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/delta.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/same_site.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/expiration.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/prefix.rs
+
+/private/tmp/claude-501/s/242789846870/scratchpad/chill-clean/sdk/tauri/../targets/tauri/debug/deps/libcookie-db5f295b5e858cf6.rmeta: /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/lib.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/builder.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/parse.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/jar.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/delta.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/same_site.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/expiration.rs /Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/prefix.rs
+
+/Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/lib.rs:
+/Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/builder.rs:
+/Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/parse.rs:
+/Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/jar.rs:
+/Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/delta.rs:
+/Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/same_site.rs:
+/Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/expiration.rs:
+/Users/bri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.3/src/prefix.rs:

@@ -44,7 +44,7 @@
   },
   "tauri": {
     "major": 2,
-    "locked_version": "2.12.5"
+    "locked_version": "2.13.0"
   },
   "unreal": {
     "hosted_ci_status": "source-contract-plus-local-editor",
