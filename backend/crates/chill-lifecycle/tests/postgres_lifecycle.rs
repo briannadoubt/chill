@@ -10,7 +10,8 @@ use anyhow::{Context as _, Result};
 use chill_control_plane::{BootstrapRequest, CredentialIssuer, Store};
 use chill_ingest::{Candidate, Limits, PayloadFormat, Service, SignalKind};
 use chill_lake::{
-    Processor as LakeProcessor, ProcessorConfiguration as LakeConfiguration, decode_parquet,
+    Processor as LakeProcessor, ProcessorConfiguration as LakeConfiguration, SlimReport, Slimmer,
+    SlimmerConfiguration, decode_parquet,
 };
 use chill_lifecycle::{
     Compatibility, Configuration, ExportConfiguration, ExportKind, ExportRequest, ExportTargetKind,
@@ -152,6 +153,33 @@ async fn subject_deletion_recovers_a_lease_and_rewrites_immutable_lake_data() ->
     .bind(&bootstrap.organization_id)
     .fetch_one(&admin)
     .await?;
+    // Deletion and export must work from Parquet after PostgreSQL has slimmed
+    // the canonical documents, so age the batch past the window and slim it.
+    let now = OffsetDateTime::now_utc();
+    let old = u64::try_from((now - time::Duration::days(4)).unix_timestamp_nanos())?;
+    sqlx::query(
+        r"UPDATE lake.export_batches SET min_server_received_at_unix_nano=$2::numeric,
+          max_server_received_at_unix_nano=$2::numeric
+          WHERE organization_id=$1::uuid AND status='committed'",
+    )
+    .bind(&bootstrap.organization_id)
+    .bind(old.to_string())
+    .execute(&admin)
+    .await?;
+    let slimmed = Slimmer::new(
+        runtime.clone(),
+        control.clone(),
+        SlimmerConfiguration::production(),
+    )?
+    .slim_organization(&bootstrap.organization_id, now)
+    .await?;
+    assert_eq!(
+        slimmed,
+        SlimReport {
+            batches: 1,
+            records: 2
+        }
+    );
     let query_cache = root.join("query-cache");
     fs::create_dir_all(&query_cache)?;
     let cached_source = query_cache.join(format!("{}.parquet", hex::encode(&source_digest)));
@@ -214,16 +242,20 @@ async fn subject_deletion_recovers_a_lease_and_rewrites_immutable_lake_data() ->
     assert!(completion.4.is_none());
     assert!(objects.get(&source_key).await.is_err());
     assert!(!cached_source.exists());
-    let replacement_key: String = sqlx::query_scalar(
-        r"SELECT object_key FROM lake.export_batches WHERE organization_id=$1::uuid
-          AND batch_kind='rewrite' AND status='committed'",
+    let (replacement_key, replacement_slimmed): (String, bool) = sqlx::query_as(
+        r"SELECT object_key,canonical_slimmed_at IS NOT NULL FROM lake.export_batches
+          WHERE organization_id=$1::uuid AND batch_kind='rewrite' AND status='committed'",
     )
     .bind(&bootstrap.organization_id)
     .fetch_one(&admin)
     .await?;
+    // The survivor's PostgreSQL document is slimmed, so compaction must never
+    // pick up the replacement.
+    assert!(replacement_slimmed);
     let replacement = decode_parquet(objects.get(&replacement_key).await?)?;
     assert_eq!(replacement.len(), 1);
     assert_eq!(replacement[0].session_id.as_deref(), Some(survivor_session));
+    assert_ne!(replacement[0].canonical_json, "{}");
     let generation: i64 = sqlx::query_scalar(
         "SELECT generation FROM lifecycle.environment_generations WHERE environment_id=$1::uuid",
     )

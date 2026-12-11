@@ -26,7 +26,10 @@ use chill_control_plane::{
     sites_auth_router,
 };
 use chill_ingest::{Limits as IngestLimits, Service as IngestService, grpc_router, ingest_router};
-use chill_lake::{Processor as LakeProcessor, ProcessorConfiguration as LakeConfiguration};
+use chill_lake::{
+    Processor as LakeProcessor, ProcessorConfiguration as LakeConfiguration, Slimmer,
+    SlimmerConfiguration,
+};
 use chill_lifecycle::{Configuration as LifecycleConfiguration, Manager as LifecycleManager};
 use chill_normalize::{Decoder, Processor, ProcessorConfiguration, TimingPolicy};
 use chill_objects::ImmutableStore;
@@ -111,6 +114,7 @@ async fn main() -> Result<()> {
     )
     .context("configure lake publisher")?;
     let lake_task = tokio::spawn(async move { lake.run().await });
+    let slimmer_task = start_slimmer(database.clone(), control_plane.clone())?;
     let lifecycle_tasks = if optional_boolean("CHILL_LIFECYCLE_ENABLED", true)? {
         let mut lifecycle_configuration =
             LifecycleConfiguration::production(format!("chilld-lifecycle-{}", std::process::id()));
@@ -153,6 +157,9 @@ async fn main() -> Result<()> {
         .context("serve HTTP");
     normalizer_task.abort();
     lake_task.abort();
+    if let Some(task) = slimmer_task {
+        task.abort();
+    }
     if let Some(task) = alert_task {
         task.abort();
     }
@@ -205,6 +212,35 @@ fn start_alerts(
             alerts::run(database, query).await;
         })
     }))
+}
+
+/// Keeps full canonical documents in `PostgreSQL` only for a short window; older
+/// history is read from Parquet. See ADR-0020.
+fn start_slimmer(database: PgPool, control: Store) -> Result<Option<tokio::task::JoinHandle<()>>> {
+    if !optional_boolean("CHILL_CANONICAL_SLIM_ENABLED", true)? {
+        return Ok(None);
+    }
+    let mut configuration = SlimmerConfiguration::production();
+    if let Some(hours) = optional_hours("CHILL_CANONICAL_RETAIN_HOURS")? {
+        if hours > 87_600 {
+            bail!("CHILL_CANONICAL_RETAIN_HOURS must be at most 87600");
+        }
+        configuration.retain_full_documents = Duration::from_hours(hours);
+    }
+    let slimmer =
+        Slimmer::new(database, control, configuration).context("configure canonical slimmer")?;
+    Ok(Some(tokio::spawn(async move { slimmer.run().await })))
+}
+
+fn optional_hours(name: &str) -> Result<Option<u64>> {
+    match env::var(name) {
+        Ok(value) if !value.is_empty() => value
+            .parse::<u64>()
+            .map(Some)
+            .with_context(|| format!("{name} must be a whole number of hours")),
+        Ok(_) | Err(env::VarError::NotPresent) => Ok(None),
+        Err(error) => Err(error).with_context(|| format!("read {name}")),
+    }
 }
 
 fn optional_console_origin() -> Result<Option<HeaderValue>> {

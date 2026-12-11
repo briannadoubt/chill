@@ -21,8 +21,15 @@ pre-1.0; release notes call out contract and compatibility changes explicitly.
 - Portable V2 conformance, release-budget contracts, support matrix,
   integration guides, reproducible source artifacts, and live-ingestion smoke
   coverage.
+- A canonical slimmer in `chilld` that replaces PostgreSQL canonical documents
+  with `{}` once their rows are committed to Parquet and older than 72 hours,
+  keeping key columns for dedupe, retention, deletion, and export checks.
 
 ### Compatibility
+
+- Migration `000012_canonical_slimming` adds `slimmed_at` to canonical rows and
+  `canonical_slimmed_at` to lake batches. Compaction skips slimmed batches; set
+  `CHILL_CANONICAL_SLIM_ENABLED=false` to keep full documents.
 
 - Canonical behavior V1 and its `conformance/v1` digest remain unchanged.
 - Portable extensions use `conformance/v2` while host records retain

@@ -801,6 +801,17 @@ impl Manager {
                     .bind(row.canonical_envelope_id).bind(i32::try_from(ordinal).map_err(|_|LifecycleError::State("ordinal overflow".to_owned()))?)
                     .execute(&mut *transaction).await?;
             }
+            // Survivors that were already slimmed hold `{}` in PostgreSQL, so the
+            // replacement must never be compacted from canonical documents.
+            sqlx::query(
+                r"UPDATE lake.export_batches SET canonical_slimmed_at=clock_timestamp()
+                  WHERE batch_id=$1 AND EXISTS (SELECT 1 FROM lake.batch_records AS member
+                    JOIN ingest.canonical_envelopes AS envelope ON envelope.id=member.canonical_envelope_id
+                    WHERE member.batch_id=$1 AND envelope.slimmed_at IS NOT NULL)",
+            )
+            .bind(&batch.id)
+            .execute(&mut *transaction)
+            .await?;
             sqlx::query("INSERT INTO lake.rewrite_sources (rewrite_batch_id,source_batch_id,request_id,organization_id,project_id,environment_id) VALUES ($1,$2,$3::uuid,$4::uuid,$5::uuid,$6::uuid)")
                 .bind(&batch.id).bind(&source.batch.id).bind(&request.id).bind(&batch.organization_id)
                 .bind(&batch.project_id).bind(&batch.environment_id).execute(&mut *transaction).await?;

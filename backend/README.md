@@ -153,7 +153,11 @@ execution time.
 `chilld` schedules environment retention and the shorter replay-retention
 policy, then runs the resumable lifecycle worker in the same frugal process.
 Set `CHILL_LIFECYCLE_ENABLED=false` only when an operator or a separate worker
-owns that job. A data-subject identifier is supplied through a private file so
+owns that job. After rows are committed to Parquet and older than 72 hours
+(`CHILL_CANONICAL_RETAIN_HOURS`), `chilld` replaces their canonical documents in
+PostgreSQL with `{}` and keeps the key columns; queries read history from
+Parquet. Set `CHILL_CANONICAL_SLIM_ENABLED=false` to keep full documents. A
+data-subject identifier is supplied through a private file so
 it does not appear in shell history or the process list:
 
 ```sh

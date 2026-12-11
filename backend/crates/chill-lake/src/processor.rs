@@ -98,6 +98,9 @@ pub enum ProcessorError {
     /// A batch changed ownership before transition.
     #[error("lake writer lost its batch lease")]
     LostLease,
+    /// A batch references canonical rows whose documents were already slimmed.
+    #[error("lake batch references {0} slimmed canonical rows")]
+    SlimmedSource(i64),
 }
 
 /// Tenant-safe canonical-to-Parquet publisher.
@@ -524,6 +527,15 @@ impl Processor {
 
     async fn load_rows(&self, batch: &Batch) -> Result<Vec<Row>, ProcessorError> {
         let mut transaction = self.control.begin_tenant(&batch.organization_id).await?;
+        // Slimmed rows hold `{}` instead of their canonical document. Never
+        // encode them into a new Parquet object.
+        let slimmed = sqlx::query_scalar::<_, i64>(SLIMMED_ROWS_SQL)
+            .bind(&batch.id)
+            .fetch_one(&mut *transaction)
+            .await?;
+        if slimmed != 0 {
+            return Err(ProcessorError::SlimmedSource(slimmed));
+        }
         let rows = sqlx::query_as::<_, CanonicalRow>(LOAD_ROWS_SQL)
             .bind(&batch.id)
             .fetch_all(&mut *transaction)
@@ -581,7 +593,9 @@ impl Processor {
     ) -> Result<(), ProcessorError> {
         let terminal = matches!(
             cause,
-            ProcessorError::Format(_) | ProcessorError::Object(ObjectError::ImmutableConflict)
+            ProcessorError::Format(_)
+                | ProcessorError::Object(ObjectError::ImmutableConflict)
+                | ProcessorError::SlimmedSource(_)
         );
         let exhausted = batch.attempt_count >= self.configuration.maximum_attempts;
         let status = if terminal || exhausted {
@@ -595,10 +609,10 @@ impl Processor {
         } else {
             0
         };
-        let code = if terminal {
-            "lake.object_integrity"
-        } else {
-            "lake.publish"
+        let code = match cause {
+            ProcessorError::SlimmedSource(_) => "lake.source_slimmed",
+            _ if terminal => "lake.object_integrity",
+            _ => "lake.publish",
         };
         let cause_text = cause.to_string();
         let message = truncate(&cause_text, 512);
@@ -831,10 +845,15 @@ const LOAD_ROWS_SQL: &str = r"SELECT envelope.id,envelope.organization_id::text,
     FROM lake.batch_records AS member JOIN ingest.canonical_envelopes AS envelope ON envelope.id=member.canonical_envelope_id
     WHERE member.batch_id=$1 ORDER BY member.row_ordinal";
 
+const SLIMMED_ROWS_SQL: &str = r"SELECT count(*) FROM lake.batch_records AS member
+    JOIN ingest.canonical_envelopes AS envelope ON envelope.id=member.canonical_envelope_id
+    WHERE member.batch_id=$1 AND envelope.slimmed_at IS NOT NULL";
+
 const COMPACTION_PARTITION_SQL: &str = r"SELECT batch.project_id::text AS project_id,
     batch.environment_id::text AS environment_id,batch.partition_day,
     batch.partition_hour::integer AS partition_hour,batch.envelope_kind
     FROM lake.export_batches AS batch WHERE batch.status='committed' AND batch.row_count < $2
+    AND batch.canonical_slimmed_at IS NULL
     AND NOT EXISTS (SELECT 1 FROM lifecycle.deletion_requests AS request
       WHERE request.organization_id=batch.organization_id AND request.status IN ('pending','leased')
       AND (request.kind='tenant' OR (request.project_id=batch.project_id AND request.environment_id=batch.environment_id)))
@@ -851,7 +870,7 @@ const COMPACTION_SOURCES_SQL: &str = r"SELECT batch.batch_id,batch.row_count,
     batch.max_effective_occurred_at_unix_nano::text AS max_occurred
     FROM lake.export_batches AS batch WHERE batch.project_id=$1::uuid AND batch.environment_id=$2::uuid
     AND batch.partition_day=$3 AND batch.partition_hour=$4 AND batch.envelope_kind=$5
-    AND batch.status='committed' AND batch.row_count < $7
+    AND batch.status='committed' AND batch.row_count < $7 AND batch.canonical_slimmed_at IS NULL
     AND NOT EXISTS (SELECT 1 FROM lifecycle.deletion_requests AS request
       WHERE request.organization_id=batch.organization_id AND request.status IN ('pending','leased')
       AND (request.kind='tenant' OR (request.project_id=batch.project_id AND request.environment_id=batch.environment_id)))

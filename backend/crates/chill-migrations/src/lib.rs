@@ -78,6 +78,10 @@ const MIGRATION_SOURCES: &[(&str, &str)] = &[
         "000011_identity_organization_lookup.sql",
         include_str!("../../../migrations/000011_identity_organization_lookup.sql"),
     ),
+    (
+        "000012_canonical_slimming.sql",
+        include_str!("../../../migrations/000012_canonical_slimming.sql"),
+    ),
 ];
 
 /// A migration embedded into the server binary.
@@ -425,6 +429,10 @@ mod tests {
             (
                 "000011_identity_organization_lookup.sql",
                 "e3d9184e0a035bdfd127e5edd33a19da5bf8de010f668d740de41599276797d7",
+            ),
+            (
+                "000012_canonical_slimming.sql",
+                "1f43e8595a9786871efc97b4915792a71c93089211f6337ef5833a51f7f3eed1",
             ),
         ];
         let result = discover();

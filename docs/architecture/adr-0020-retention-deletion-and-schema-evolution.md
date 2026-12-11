@@ -57,6 +57,31 @@ an identical SDK retry can recover its idempotent acknowledgement without restor
 the raw payload. A deletion sanitizes affected mixed inbox rows and removes an inbox
 row once no canonical record references it.
 
+### Slim canonical documents once they are committed to Parquet
+
+Amended 2026-12-11. Queries read only committed Parquet, so PostgreSQL does not
+need full canonical documents for the whole retention window. It does still need
+each canonical row's key columns: dedupe uses environment, kind and record ID;
+retention, data-subject deletion and export checks find affected files through
+`lake.batch_records`; and lineage foreign keys point at the row.
+
+The canonical slimmer therefore follows the inbox pattern above: it replaces the
+`canonical` `jsonb` document with `{}` and sets `slimmed_at`, keeping every key
+column and the row itself. It only touches rows of a `committed` batch whose
+newest server-received time is older than the window (72 hours by default,
+`CHILL_CANONICAL_RETAIN_HOURS`), and skips a batch that a pending or leased
+compaction still has to read. The batch is marked with `canonical_slimmed_at`.
+
+Compaction re-reads canonical documents from PostgreSQL, so it never selects a
+marked batch. A rewrite whose survivors include slimmed rows is marked as well.
+As a last guard, the lake writer dead-letters any batch with slimmed rows
+(`lake.source_slimmed`) instead of publishing empty documents. Old partitions
+keep their existing objects; compacting them later would need a Parquet-to-Parquet
+merge.
+
+Slimming frees space for reuse after `VACUUM`; the table file only shrinks after
+a full rewrite. `CHILL_CANONICAL_SLIM_ENABLED=false` turns the slimmer off.
+
 ### Replace a queryable file before erasing its source
 
 For each affected committed Parquet file, the worker:
