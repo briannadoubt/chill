@@ -16,7 +16,7 @@ x-chill-environment: &chill-environment
 
 services:
   postgres:
-    image: ${POSTGRES_IMAGE:-postgres:19.0-alpine3.24@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f}
+    image: ${POSTGRES_IMAGE:-postgres:19.0-alpine3.24@sha256:aa5f1dbf672ed8bedc75f350272ce9614808adb0891aeed17ddcc7178b210cb4}
     restart: unless-stopped
     environment:
       POSTGRES_DB: chill
@@ -71,7 +71,7 @@ services:
       - no-new-privileges:true
 
   minio-init:
-    image: ${MINIO_MC_IMAGE:-pgsty/mc:RELEASE.2026-11-12T00-00-00Z@sha256:b532278b7a3747dbab6fe45eebb40a653efa704e6758e24e9d9ec54fc96c1800}
+    image: ${MINIO_MC_IMAGE:-pgsty/mc:RELEASE.2026-11-12T00-00-00Z@sha256:13d9d56bbcf9d8cf95876f9b14047cbe3c2d64a44a0db6dee87192eb42659d3f}
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - >-
@@ -266,7 +266,7 @@ services:
       - no-new-privileges:true
 
   object-backup:
-    image: ${MINIO_MC_IMAGE:-pgsty/mc:RELEASE.2026-11-12T00-00-00Z@sha256:b532278b7a3747dbab6fe45eebb40a653efa704e6758e24e9d9ec54fc96c1800}
+    image: ${MINIO_MC_IMAGE:-pgsty/mc:RELEASE.2026-11-12T00-00-00Z@sha256:13d9d56bbcf9d8cf95876f9b14047cbe3c2d64a44a0db6dee87192eb42659d3f}
     profiles: ["ops"]
     entrypoint: ["/bin/sh", "-ec"]
     command:
@@ -298,7 +298,7 @@ services:
       - no-new-privileges:true
 
   object-restore:
-    image: ${MINIO_MC_IMAGE:-pgsty/mc:RELEASE.2026-11-12T00-00-00Z@sha256:b532278b7a3747dbab6fe45eebb40a653efa704e6758e24e9d9ec54fc96c1800}
+    image: ${MINIO_MC_IMAGE:-pgsty/mc:RELEASE.2026-11-12T00-00-00Z@sha256:13d9d56bbcf9d8cf95876f9b14047cbe3c2d64a44a0db6dee87192eb42659d3f}
     profiles: ["ops"]
     entrypoint: ["/bin/sh", "-ec"]
     command:
